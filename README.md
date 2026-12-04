@@ -138,4 +138,16 @@ the script offline.
 
 ## License
 
-MIT. Includes schwifty's copyright notice; see `LICENSE`.
+MIT. Includes schwifty's copyright notice; see `LICENSE`. `NOTICE` lists the
+third-party material:
+
+- [schwifty](https://github.com/mdomke/schwifty) (MIT): the ported code and
+  the registry data in `data/`, copied unchanged from its release wheel;
+- [pycountry](https://github.com/pycountry/pycountry) (LGPL-2.1; its data
+  comes from Debian's iso-codes): used only at generation time, never linked.
+  The country-code list in `internal/pyref/tables.go` is generated data taken
+  from it;
+- the [Unicode Character Database](https://www.unicode.org/ucd/) (Unicode
+  License v3): the case mappings and the `\s`/`\d` tables in
+  `internal/pyref/tables.go` are generated data from the Unicode database of
+  the pinned Python version.

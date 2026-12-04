@@ -1,0 +1,28 @@
+schwifty-go
+Copyright (c) 2026 opencbsoft
+Licensed under the MIT License (see LICENSE).
+
+This module contains material from, or generated with, the following projects.
+
+schwifty (https://github.com/mdomke/schwifty)
+  Copyright (c) 2021 Martin Domke. MIT License (its notice is kept in LICENSE).
+  The Go code is a port of schwifty's IBAN, BIC and registry code, and the
+  registry files in data/ are copied unchanged from the schwifty release
+  recorded in SCHWIFTY_VERSION. schwifty compiles this registry data from
+  public sources (such as national central bank lists), not audited here.
+
+pycountry (https://github.com/pycountry/pycountry)
+  LGPL-2.1. Its country data comes from Debian's iso-codes
+  (https://salsa.debian.org/iso-codes-team/iso-codes, LGPL-2.1-or-later).
+  pycountry is used only at generation time (tools/pyref/gen.sh,
+  tools/parity/gen.sh) and is neither included in nor linked into this module.
+  The list of ISO 3166-1 alpha-2 country codes in internal/pyref/tables.go is
+  generated data taken from it (the pinned version is in tools/pins.env).
+
+Unicode Character Database (https://www.unicode.org/ucd/)
+  Copyright (c) 1991-2023 Unicode, Inc. Unicode License v3
+  (https://www.unicode.org/license.txt).
+  The case mappings and the whitespace and decimal digit tables in
+  internal/pyref/tables.go are generated from the Unicode database of the
+  pinned Python version (Unicode 15.1.0 for Python 3.13), and the
+  parity corpus testdata/parity.json.gz is generated with the same Python.
