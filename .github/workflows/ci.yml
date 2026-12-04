@@ -1,0 +1,21 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false # no dependencies (no go.sum)
+      - uses: astral-sh/setup-uv@v7
+        with:
+          # sync_test.sh only needs packaging for the PEP 440 comparison.
+          enable-cache: false
+      - run: go vet ./... && go test ./...
+      - name: sync script tests (offline stubs)
+        run: bash tools/sync/sync_test.sh

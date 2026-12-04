@@ -1,0 +1,114 @@
+[
+	{
+		"bank_code": "01000",
+		"bic": "BITAITRRENT",
+		"country_code": "IT",
+		"name": "BANCA D'ITALIA",
+		"primary": true,
+		"short_name": "BANCA D'ITALIA"
+	},
+	{
+		"bank_code": "03442",
+		"bic": "WIDIITMM",
+		"country_code": "IT",
+		"name": "BANCA WIDIBA SPA",
+		"primary": true,
+		"short_name": "BANCA WIDIBA"
+	},
+	{
+		"bank_code": "03576",
+		"bic": "BBVAITMM",
+		"country_code": "IT",
+		"name": "BANCO BILBAO VIZCAYA ARGENTARIA S.A.",
+		"primary": true,
+		"short_name": "BANCO BILBAO VIZCAYA ARGENTARIA"
+	},
+	{
+		"bank_code": "07066",
+		"bic": "ICRAITRRTM0",
+		"country_code": "IT",
+		"name": "BANCA DI CREDITO COOPERATIVO DI BUCCINO E DEI COMUNI CILENTANI - SOCIETA' COOPERATIVA",
+		"primary": true,
+		"short_name": "BCC DI BUCCINO E DEI COMUNI CILENTANI"
+	},
+	{
+		"bank_code": "07075",
+		"bic": "ICRAITRRTV0",
+		"country_code": "IT",
+		"name": "BANCA CENTRO - CREDITO COOPERATIVO TOSCANA-UMBRIA SOC. COOP.",
+		"primary": true,
+		"short_name": "BANCA CENTRO - CREDITO COOPERATIVO TOSCANA-UMBRIA"
+	},
+	{
+		"bank_code": "08315",
+		"bic": "ICRAITRR8R0",
+		"country_code": "IT",
+		"name": "VALPOLICELLA BENACO BANCA CREDITO COOPERATIVO (VERONA) SOCIETA' COOPERATIVA",
+		"primary": true,
+		"short_name": "VALPOLICELLA BENACO BANCA CREDITO COOPERATIVO (VERONA) SOCIETA' COOPERATIVA"
+	},
+	{
+		"bank_code": "08399",
+		"bic": "ICRAITRRB30",
+		"country_code": "IT",
+		"name": "BANCA DELLE TERRE VENETE CREDITO COOPERATIVO - SOCIETA' COOPERATIVA",
+		"primary": true,
+		"short_name": "BANCA DELLE TERRE VENETE"
+	},
+	{
+		"bank_code": "08430",
+		"bic": "ICRAITRRCNT",
+		"country_code": "IT",
+		"name": "CASSA RURALE ED ARTIGIANA DI CANTU' BANCA DI CREDITO COOPERATIVO SOC. COOP.",
+		"primary": true,
+		"short_name": "CASSA RURALE ED ARTIGIANA DI CANTU' BCC"
+	},
+	{
+		"bank_code": "08440",
+		"bic": "ICRAITRRCAR",
+		"country_code": "IT",
+		"name": "BANCA DI CREDITO COOPERATIVO DI CARATE BRIANZA SCRI",
+		"primary": true,
+		"short_name": "BCC DI CARATE BRIANZA"
+	},
+	{
+		"bank_code": "08474",
+		"bic": "ICRAITRRD60",
+		"country_code": "IT",
+		"name": "BANCA DEL PICENO CREDITO COOPERATIVO - SOCIETA' COOPERATIVA",
+		"primary": true,
+		"short_name": "BANCA DEL PICENO CREDITO COOPERATIVO - SOCIETA' COOPERATIVA"
+	},
+	{
+		"bank_code": "08877",
+		"bic": "ICRAITRROD0",
+		"country_code": "IT",
+		"name": "BANCA DI CREDITO COOPERATIVO DI STARANZANO E VILLESSE SOC. COOP.",
+		"primary": true,
+		"short_name": "BCC DI STARANZANO E VILLESSE"
+	},
+	{
+		"bank_code": "32532",
+		"bic": "SIGPITM1",
+		"country_code": "IT",
+		"name": "MOONEY S.P.A.",
+		"primary": true,
+		"short_name": "MOONEY"
+	},
+	{
+		"bank_code": "36003",
+		"bic": "MDDLITM2",
+		"country_code": "IT",
+		"name": "FLOWE S.P.A. - SOCIETA' BENEFIT",
+		"primary": true,
+		"short_name": "FLOWE - SOCIETA' BENEFIT"
+	},
+	{
+		"bank_code": "36092",
+		"bic": "QNTOITM2",
+		"country_code": "IT",
+		"name": "Olinda sas / Qonto",
+		"primary": true,
+		"short_name": "Olinda sas / Qonto"
+	}
+]

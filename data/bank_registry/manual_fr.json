@@ -1,0 +1,418 @@
+[
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPIFN",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "CMCIFRPPCOR",
+    "bank_code": "30066",
+    "name": "CREDIT INDUSTRIEL ET COMMERCIAL",
+    "short_name": "CREDIT INDUSTRIEL ET COMMERCIAL",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPAA",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPBOR",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPMED",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPCRN",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPSDR",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPDIJ",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPREN",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "CMBRFR2BARK",
+    "bank_code": "15589",
+    "name": "CREDIT MUTUEL ARKEA",
+    "short_name": "CREDIT MUTUEL ARKEA",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPGRE",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPAE",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPLIL",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPCNE",
+    "bank_code": "10011",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPTOU",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPBQ",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPNFE",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPGN",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "SOGEFRPPHPO",
+    "bank_code": "30003",
+    "name": "Inter Europe Conseil SAS",
+    "short_name": "Inter Europe Conseil SAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPBOR",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "CMCIFRPAXXX",
+    "bank_code": "30066",
+    "name": "BANQUE FEDERATIVE DU CREDIT MUTUEL",
+    "short_name": "BANQUE FEDERATIVE DU CREDIT MUTUEL",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BDFEFRPPCCT",
+    "bank_code": "30001",
+    "name": "BANQUE DE FRANCE",
+    "short_name": "BANQUE DE FRANCE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPNTE",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPCRM",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPSCE",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPMON",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPVD",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPFDF",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPROU",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "CMCIFRPAXXX",
+    "bank_code": "10278",
+    "name": "BANQUE FEDERATIVE DU CREDIT MUTUEL",
+    "short_name": "BANQUE FEDERATIVE DU CREDIT MUTUEL",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPCLE",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPPAR",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPNCY",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPMAR",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPCHA",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPLYO",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPSTR",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPTX",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPAC",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPLZ",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPP039",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPENG",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPCAY",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPNEU",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPBTE",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPORE",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPEE",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "PSSTFRPPLIM",
+    "bank_code": "20041",
+    "name": "LA BANQUE POSTALE",
+    "short_name": "LA BANQUE POSTALE",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPPXV",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BNPAFRPPIFO",
+    "bank_code": "30004",
+    "name": "BNP PARIBAS",
+    "short_name": "BNP PARIBAS",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "BFCOYTYTXXX",
+    "bank_code": "18719",
+    "name": "BANQUE FRANCAISE COMMERCIALE DE LOCEAN INDIEN",
+    "short_name": "BANQUE FRANCAISE COMMERCIALE DE LOCEAN INDIEN",
+    "primary": false
+  },
+  {
+    "country_code": "FR",
+    "bic": "INGBFR21XXX",
+    "bank_code": "30438",
+    "name": "ING BANK FRANCE-RETAIL BANKING (ING DIRECT)",
+    "short_name": "ING DIRECT",
+    "primary": false
+  }
+]
