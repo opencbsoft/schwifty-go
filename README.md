@@ -115,26 +115,61 @@ them and `TestParityPins` checks that the tables and the corpus agree.
 
 ## Sync with schwifty
 
-The `sync` workflow runs `tools/sync/sync.sh` daily (and on demand). When PyPI
-has a newer final schwifty release, it downloads and verifies both wheels
-(`tools/sync/fetch.sh`), replaces `data/`, regenerates the corpus and the
-reference tables and runs the tests. Then:
+The `sync` workflow runs `tools/sync/sync.sh` daily (and on demand) in two
+jobs, so that the code it downloads from PyPI never runs next to a write
+token:
 
-- only data changed and the tests pass: it commits on `main`, tags the next
-  patch version and creates a GitHub release;
-- any `.py` file of the package changed (`checksum/` included), the reference
-  tables changed, or the tests failed: it pushes `sync/schwifty-<version>` and
-  opens a pull request labelled `needs-port` with the changed files and the
-  diff. A human ports the change, merges it and tags the release.
+- `prepare` (read-only token, no credentials kept in the checkout) looks for
+  the newest final schwifty release on PyPI that is not yanked. If it is newer
+  than `SCHWIFTY_VERSION`, it downloads and verifies both wheels
+  (`tools/sync/fetch.sh`), replaces `data/`, regenerates the corpus and the
+  reference tables, runs the tests and uploads the result as an artifact: a
+  patch, the pull request body and a small metadata file (kind, version, base
+  commit).
+- `publish` (write token) runs no Python and nothing downloaded. It treats the
+  artifact as untrusted: the version must look like `YYYY.M.N` and be newer,
+  the base commit must be the checked out `main`, and the patch may only
+  change regular files under `data/*_registry/`, the corpus,
+  `SCHWIFTY_VERSION` and, for a code change, `internal/pyref/tables.go`. Then:
+  - only data changed and the tests pass (`publish` runs them again on the
+    patched tree): it commits on `main`, tags the next patch version and
+    creates a GitHub release;
+  - any `.py` file of the package changed (`checksum/` included), the
+    reference tables changed, or the tests failed: it pushes
+    `sync/schwifty-<version>` and opens a pull request labelled `needs-port`
+    with the changed files and the diff. A human ports the change, merges it
+    and tags the release.
+
+Each run also creates the GitHub release of any of the newest stable tags
+(`vX.Y.Z`; pre-release tags are ignored) that lacks one, e.g. after a failed
+`gh release create`.
 
 If a `needs-port` pull request is closed without merging, the next run opens a
 new one from its branch; to make the sync rebuild the branch from the current
 `main` instead, delete the branch `sync/schwifty-<version>`.
 
-A lower version or a pre-release on PyPI fails the workflow, as does a wheel
-without one of the registry directories. A new Python or pycountry pin is a
-human decision and is never made by the sync. `tools/sync/sync_test.sh` tests
-the script offline.
+Pre-releases and yanked releases on PyPI are skipped. If the release in
+`SCHWIFTY_VERSION` itself is yanked, the run logs a warning and keeps its data
+until schwifty publishes a newer release; any other lower version on PyPI
+fails the workflow, as does a wheel without one of the registry directories.
+A new Python or pycountry pin is a human decision and is never made by the
+sync. `tools/sync/sync_test.sh` tests the script offline (`bash
+tools/sync/sync.sh` with no arguments runs both halves locally).
+
+Things GitHub does not tell you:
+
+- **CI does not run on the sync's own commits.** Pushes and pull requests made
+  with the workflow's `GITHUB_TOKEN` do not trigger other workflows, so the
+  data release commit, its tag and the `needs-port` pull request show no `ci`
+  checks. The sync runs the test suite itself before it publishes anything
+  (`prepare`, and `publish` again for a release); push to a `needs-port`
+  branch to get `ci` on its pull request.
+- **Scheduled workflows stop after 60 days without activity.** In a public
+  repository GitHub disables scheduled workflows when the repository has had
+  no activity for 60 days, which a quiet schwifty can cause. GitHub sends an
+  e-mail before it does; re-enable the sync with `gh workflow enable sync.yml`
+  (or the "Enable workflow" button on the Actions tab), and check it with
+  `gh workflow list`.
 
 ## License
 

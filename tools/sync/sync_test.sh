@@ -83,8 +83,11 @@ cat >"$B/gh" <<'EOF'
 case "${1:-} ${2:-}" in
 "pr list") printf '%s\n' "${GH_STUB_PRS:-[]}" ;;
 "release view")
+  # GH_STUB_NO_RELEASE: 1 (no tag has a release) or the tags without one.
   if [ -n "${GH_STUB_VIEW_ERROR:-}" ]; then echo "$GH_STUB_VIEW_ERROR" >&2; exit 1; fi
-  if [ -n "${GH_STUB_NO_RELEASE:-}" ]; then echo "release not found" >&2; exit 1; fi
+  case " ${GH_STUB_NO_RELEASE:-} " in
+  " 1 " | *" $3 "*) echo "release not found" >&2; exit 1 ;;
+  esac
   echo '{"tagName": "x"}'
   ;;
 "pr create")
@@ -99,6 +102,14 @@ esac
 exit 0
 EOF
 chmod +x "$B/fetch" "$B/gh"
+# publish must run no Python: these stubs stand in front of the real ones and
+# record any call.
+NOPY="$T/nopy"
+mkdir -p "$NOPY"
+for py in uv uvx python python3; do
+  printf '#!/usr/bin/env bash\necho "%s $*" >>"$PY_LOG"\nexit 1\n' "$py" >"$NOPY/$py"
+  chmod +x "$NOPY/$py"
+done
 # The regeneration stub stands for tools/parity/gen.sh and tools/pyref/gen.sh:
 # it rewrites the corpus from SCHWIFTY_VERSION and leaves the tables alone.
 REGEN_OK='printf "corpus %s\n" "$(cat SCHWIFTY_VERSION)" >testdata/parity.json.gz'
@@ -124,6 +135,22 @@ seed_sha="$(git -C "$seed" rev-parse HEAD)"
 # A remote whose newest tag is a data release (v0.1.1).
 cp -R "$T/pristine.git" "$T/pristine-v011.git"
 git -C "$T/pristine-v011.git" tag -a v0.1.1 -m v0.1.1 "$seed_sha"
+# Two data releases (v0.1.1, v0.1.2).
+cp -R "$T/pristine-v011.git" "$T/pristine-v012.git"
+git -C "$T/pristine-v012.git" tag -a v0.1.2 -m v0.1.2 "$seed_sha"
+# A hand-made pre-release tag after v0.1.0 (sorted after v0.1.1 by git).
+cp -R "$T/pristine.git" "$T/pristine-rc.git"
+git -C "$T/pristine-rc.git" tag -a v0.1.1-rc1 -m v0.1.1-rc1 "$seed_sha"
+
+# pypi_json <version>: PyPI's JSON with that one final release, unless
+# PYPI_JSON holds the whole document.
+pypi_json() {
+  if [ -n "${PYPI_JSON:-}" ]; then
+    printf '%s\n' "$PYPI_JSON"
+  else
+    printf '{"info": {"version": "%s"}, "releases": {"%s": [{"yanked": false}]}}\n' "$1" "$1"
+  fi
+}
 
 # run_case <name> <pypi version> [VAR=value...]: runs sync.sh in a fresh clone
 # of a fresh remote (a copy of $PRISTINE, default pristine.git), after running
@@ -138,7 +165,7 @@ run_case() {
   cp -R "${PRISTINE:-$T/pristine.git}" "$R"
   git clone -q "$R" "$C"
   (cd "$C" && eval "${PREP:-}") >/dev/null 2>&1 || { echo "PREP failed for $name" >&2; exit 1; }
-  printf '{"info": {"version": "%s"}}\n' "$version" >"$T/$name.pypi.json"
+  pypi_json "$version" >"$T/$name.pypi.json"
   : >"$GHL"
   set +e
   (cd "$C" && env PYPI_URL="file://$T/$name.pypi.json" FETCH="$B/fetch" WHEELS="$W" \
@@ -183,12 +210,38 @@ check "lower: main unchanged" is "$(remote_main)" "$seed_sha"
 check "lower: no tag" no_ref refs/tags/v0.1.1
 check "lower: gh not called" gh_silent
 
-# 3. Pre-release on PyPI: error.
+# 3. Only a pre-release on PyPI: error (no final release).
 run_case prerelease 2026.12.0rc1
-check "pre-release: error exit" is_error
-check "pre-release: says pre-release" out_has "pre-release"
-check "pre-release: main unchanged" is "$(remote_main)" "$seed_sha"
-check "pre-release: gh not called" gh_silent
+check "pre-release only: error exit" is_error
+check "pre-release only: says pre-release" out_has "pre-release"
+check "pre-release only: main unchanged" is "$(remote_main)" "$seed_sha"
+check "pre-release only: gh not called" gh_silent
+# A pre-release newer than our final release is skipped.
+PYPI_JSON='{"releases": {"2026.11.4": [{"yanked": false}], "2026.12.0rc1": [{"yanked": false}]}}' \
+  run_case prenewer x
+check "newer pre-release: exit 0" is "$RC" 0
+check "newer pre-release: says skipping" out_has "skipping the pre-release 2026.12.0rc1"
+check "newer pre-release: nothing to do" out_has "nothing to do"
+check "newer pre-release: main unchanged" is "$(remote_main)" "$seed_sha"
+
+# 3b. Yanked releases (PEP 592: every file yanked).
+PYPI_JSON='{"releases": {"2026.11.4": [{"yanked": false}], "2026.11.5": [{"yanked": true, "yanked_reason": "bad data"}, {"yanked": true}]}}' \
+  run_case yankednew x
+check "newest yanked: exit 0" is "$RC" 0
+check "newest yanked: says skipping" out_has "skipping the yanked release 2026.11.5"
+check "newest yanked: main unchanged" is "$(remote_main)" "$seed_sha"
+check "newest yanked: no tag" no_ref refs/tags/v0.1.1
+PYPI_JSON='{"releases": {"2026.11.3": [{"yanked": false}], "2026.11.4": [{"yanked": true, "yanked_reason": "broken `wheel` $(x)"}]}}' \
+  run_case yankedours x
+check "ours yanked: exit 0" is "$RC" 0
+check "ours yanked: warning" out_has "::warning title=schwifty 2026.11.4 yanked::"
+check "ours yanked: reason, sanitised" out_has "yanked on PyPI (broken  wheel   (x))"
+check "ours yanked: main unchanged" is "$(remote_main)" "$seed_sha"
+check "ours yanked: gh not called" gh_silent
+PYPI_JSON='{"releases": {"2026.11.3": [{"yanked": false}], "2026.11.4": [{"yanked": true}, {"yanked": false}]}}' \
+  run_case partlyyanked x
+check "ours partly yanked: still counts, exit 0" is "$RC" 0
+check "ours partly yanked: nothing to do" out_has "nothing to do"
 
 # 4. Wheel without bank_registry: error, data/ untouched.
 run_case nobank 2026.12.1
@@ -212,7 +265,7 @@ check "data: removed file" no_ref "main:data/bank_registry/generated_ro.json"
 check "data: README.md not copied" no_ref "main:data/bank_registry/README.md"
 check "data: corpus regenerated" is "$(remote_file main testdata/parity.json.gz)" "corpus 2026.11.5"
 check "data: tag v0.1.1 on main" is "$(git -C "$R" rev-parse 'v0.1.1^{commit}')" "$(remote_main)"
-check "data: release created" gh_called "release create v0.1.1 --notes Date\\\\ din\\\\ schwifty\\\\ 2026.11.5"
+check "data: release created" gh_called "release create v0.1.1 --verify-tag --notes Date\\\\ din\\\\ schwifty\\\\ 2026.11.5"
 check "data: no PR" gh_not_called "pr create"
 check "data: no sync branch" no_ref refs/heads/sync/schwifty-2026.11.5
 
@@ -298,7 +351,7 @@ check "main ahead of remote: no PR, release or label" gh_no_writes
 # 13. Release self-heal when the versions are equal.
 PRISTINE="$T/pristine-v011.git" run_case heal 2026.11.4 GH_STUB_NO_RELEASE=1
 check "self-heal: exit 0" is "$RC" 0
-check "self-heal: release created" gh_called "release create v0.1.1 --notes Date\\\\ din\\\\ schwifty\\\\ 2026.11.4"
+check "self-heal: release created" gh_called "release create v0.1.1 --verify-tag --notes Date\\\\ din\\\\ schwifty\\\\ 2026.11.4"
 check "self-heal: main unchanged" is "$(remote_main)" "$seed_sha"
 PRISTINE="$T/pristine-v011.git" run_case released 2026.11.4
 check "release exists: exit 0" is "$RC" 0
@@ -310,6 +363,17 @@ check "v0.1.0 newest: never released by the sync" gh_not_called "release create"
 PRISTINE="$T/pristine-v011.git" run_case viewerror 2026.11.4 GH_STUB_VIEW_ERROR="HTTP 502: Bad Gateway"
 check "release lookup fails: error exit" is_error
 check "release lookup fails: no release created" gh_not_called "release create"
+
+# 13b. Release repair checks every stable tag, ignores pre-release tags.
+PRISTINE="$T/pristine-v012.git" run_case healold 2026.11.4 GH_STUB_NO_RELEASE=v0.1.1
+check "older tag without release: exit 0" is "$RC" 0
+check "older tag without release: release created" gh_called "release create v0.1.1 --verify-tag"
+check "older tag without release: newest looked up" gh_called "release view v0.1.2"
+check "older tag without release: no release for v0.1.2" gh_not_called "release create v0.1.2"
+PRISTINE="$T/pristine-rc.git" run_case rcdata 2026.11.5
+check "pre-release tag: data release exit 0" is "$RC" 0
+check "pre-release tag: tagged v0.1.1" is "$(git -C "$R" rev-parse 'v0.1.1^{commit}')" "$(remote_main)"
+check "pre-release tag: not looked up" gh_not_called "release view v0.1.1-rc1"
 
 # 14. The sync branch exists without an open PR (closed unmerged).
 mkbranch() { # the version on the branch sync/schwifty-2026.12.0
@@ -331,6 +395,171 @@ check "branch, other version: error exit" is_error
 check "branch, other version: says delete it" out_has "delete it"
 check "branch, other version: no PR" gh_not_called "pr create"
 check "branch, other version: branch untouched" is "$(branch_sha "$R")" "$(branch_sha "$C")"
+
+# 15. prepare and publish run separately, as in the workflow; publish treats
+# the prepared directory as untrusted and runs no Python.
+# prepare_out <name> <version> [VAR=value...]: runs sync.sh prepare in a fresh
+# clone of pristine.git into $P.
+prepare_out() {
+  local name="$1" version="$2"
+  shift 2
+  local r="$T/$name-prep.git" c="$T/$name-prep"
+  P="$T/$name.prepared"
+  cp -R "$T/pristine.git" "$r"
+  git clone -q "$r" "$c"
+  pypi_json "$version" >"$T/$name.prep.json"
+  (cd "$c" && env PYPI_URL="file://$T/$name.prep.json" FETCH="$B/fetch" WHEELS="$W" \
+    REGEN="$REGEN_OK" GOTEST="$GOTEST_OK" PATH="$B:$PATH" "$@" \
+    bash "$SYNC" prepare "$P") >"$T/$name.prep.out" 2>&1 ||
+    { echo "prepare failed for $name" >&2; cat "$T/$name.prep.out" >&2; exit 1; }
+}
+# publish_case <name> [VAR=value...]: runs sync.sh publish $P in a fresh clone
+# of a fresh remote, with Python and uv replaced by recording stubs; sets RC,
+# R, C, OUT, GHL and PYL (Python calls).
+publish_case() {
+  local name="$1"
+  shift
+  R="$T/$name.git"
+  C="$T/$name"
+  OUT="$T/$name.out"
+  GHL="$T/$name.gh"
+  PYL="$T/$name.py"
+  cp -R "$T/pristine.git" "$R"
+  git clone -q "$R" "$C"
+  : >"$GHL"
+  set +e
+  (cd "$C" && env GOTEST="$GOTEST_OK" GH_LOG="$GHL" PY_LOG="$PYL" PATH="$NOPY:$B:$PATH" "$@" \
+    bash "$SYNC" publish "$P") >"$OUT" 2>&1
+  RC=$?
+  set -e
+  echo "# $name (publish): exit $RC"
+  sed 's/^/#   /' "$OUT"
+}
+# retamper <commands>: rewrites $P/changes.patch as the prepared patch plus the
+# changes the commands make.
+retamper() {
+  local c="$T/tamper$((++tampers))"
+  git clone -q "$T/pristine.git" "$c"
+  (cd "$c" && git apply --index "$P/changes.patch" && eval "$1" && git add -A &&
+    git diff --cached --binary --full-index --no-renames HEAD >"$P/changes.patch") ||
+    { echo "retamper failed: $1" >&2; exit 1; }
+}
+set_meta() { sed -i.bak "s/^$1=.*/$1=$2/" "$P/meta" && rm -f "$P/meta.bak"; }
+tampers=0
+no_python() { [ ! -s "$PYL" ]; }
+rejected() { # description prefix: error exit, nothing pushed, clean worktree
+  check "$1: error exit" is_error
+  check "$1: main unchanged" is "$(remote_main)" "$seed_sha"
+  check "$1: no tag" no_ref refs/tags/v0.1.1
+  check "$1: no PR or release" gh_no_writes
+  check "$1: worktree clean" clean_tree
+}
+
+prepare_out split 2026.11.5
+check "split prepare: meta" is "$(cat "$P/meta")" "$(printf 'format=1\nkind=release\nversion=2026.11.5\nbase=%s' "$seed_sha")"
+check "split prepare: patch written" test -s "$P/changes.patch"
+publish_case split
+check "split publish: exit 0" is "$RC" 0
+check "split publish: tag v0.1.1 on main" is "$(git -C "$R" rev-parse 'v0.1.1^{commit}')" "$(remote_main)"
+check "split publish: data" is "$(remote_file main data/bank_registry/generated_de.json)" '[{"bank_code": "1", "name": "A2"}]'
+check "split publish: corpus" is "$(remote_file main testdata/parity.json.gz)" "corpus 2026.11.5"
+check "split publish: release created" gh_called "release create v0.1.1"
+check "split publish: no Python run" no_python
+
+prepare_out portsplit 2026.12.0
+check "split prepare, code: kind port" grep -qx kind=port "$P/meta"
+publish_case portsplit
+check "split publish, code: exit 10" is "$RC" 10
+check "split publish, code: PR created" gh_called "pr create"
+check "split publish, code: no Python run" no_python
+
+prepare_out badversion 2026.11.5
+set_meta version '2026.11.5x'
+publish_case badversion
+rejected "meta version not YYYY.M.N"
+check "meta version not YYYY.M.N: says so" out_has "unexpected version"
+check "meta version not YYYY.M.N: no Python run" no_python
+
+prepare_out shellversion 2026.11.5
+set_meta version '2026.11.5;touch\ \/tmp\/x'
+publish_case shellversion
+rejected "meta line with shell characters"
+
+prepare_out extrakey 2026.11.5
+echo "GOTEST=true" >>"$P/meta"
+publish_case extrakey
+rejected "meta with an unknown key"
+
+prepare_out dupkey 2026.11.5
+echo "kind=port" >>"$P/meta"
+publish_case dupkey
+rejected "meta with a duplicate key"
+
+prepare_out badkind 2026.11.5
+set_meta kind bogus
+publish_case badkind
+rejected "unknown kind"
+
+prepare_out badbase 2026.11.5
+set_meta base 0123456789abcdef0123456789abcdef01234567
+publish_case badbase
+rejected "other base commit"
+
+prepare_out notnewer 2026.11.5
+set_meta version 2026.11.3
+publish_case notnewer
+rejected "version not newer"
+
+prepare_out nothingother 2026.11.5
+set_meta kind nothing
+publish_case nothingother
+rejected "kind nothing for another version"
+
+prepare_out gofile 2026.11.5
+retamper 'echo "package schwifty" >evil.go'
+publish_case gofile
+rejected "patch adds a Go file"
+check "patch adds a Go file: names it" out_has "may not change evil.go"
+
+prepare_out workflow 2026.11.5
+retamper 'mkdir -p .github/workflows && echo "on: push" >.github/workflows/evil.yml'
+publish_case workflow
+rejected "patch adds a workflow"
+
+prepare_out releasetables 2026.11.5
+retamper 'echo "// changed" >>internal/pyref/tables.go'
+publish_case releasetables
+rejected "release patch changes the tables"
+
+prepare_out symlink 2026.11.5
+retamper 'ln -s ../../go.mod data/bank_registry/link.json'
+publish_case symlink
+rejected "patch adds a symlink"
+
+prepare_out exec 2026.11.5
+retamper 'chmod +x data/bank_registry/manual_xx.json'
+publish_case exec
+rejected "patch makes a file executable"
+
+prepare_out otherdir 2026.11.5
+retamper 'mkdir -p data/other && echo "{}" >data/other/x.json'
+publish_case otherdir
+rejected "patch adds another data directory"
+
+prepare_out versionfile 2026.11.5
+retamper 'echo 2026.11.6 >SCHWIFTY_VERSION'
+publish_case versionfile
+rejected "patch sets another SCHWIFTY_VERSION"
+
+prepare_out garbage 2026.11.5
+echo "not a patch" >"$P/changes.patch"
+publish_case garbage
+rejected "patch that is not a patch"
+
+prepare_out publishtests 2026.11.5
+publish_case publishtests GOTEST='echo "::error::injected"; echo "--- FAIL: TestParityIBAN"; exit 1'
+rejected "tests fail in publish"
+check "tests fail in publish: output fenced from workflow commands" out_has "::stop-commands::"
 
 echo
 echo "$passes passed, $fails failed"

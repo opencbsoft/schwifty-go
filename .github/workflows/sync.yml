@@ -1,46 +1,99 @@
 name: sync
-# Daily sync with new schwifty releases (tools/sync/sync.sh): data-only
-# releases are committed, tagged and released; code changes become a pull
-# request labelled needs-port (exit 10, a success shown in the job summary).
+# Daily sync with new schwifty releases (tools/sync/sync.sh), in two jobs so
+# that the code downloaded from PyPI (the schwifty wheel, uv, Python and the
+# generators' dependencies) never runs next to a write token:
+#   prepare  read-only token, no credentials in .git/config, no GH_TOKEN: finds
+#            the new release, regenerates data, corpus and tables, runs the
+#            tests and uploads the result (patch, metadata, PR body).
+#   publish  write token, runs no Python and no downloaded code: validates the
+#            artifact (version format, allowed paths, base commit), re-runs the
+#            Go tests for a release, then commits, tags and releases data-only
+#            updates, or opens a pull request labelled needs-port for code
+#            changes (exit 10, a success shown in the job summary).
+# Pushes and pull requests made with GITHUB_TOKEN do not trigger ci.yml: the
+# tests that gate a release are the ones these jobs run.
+# Third-party actions are pinned by commit (the tag in the comment).
 on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 concurrency:
   group: sync
   cancel-in-progress: false
 jobs:
-  sync:
-    # Only main: the script commits and tags on main (it also checks this).
+  prepare:
+    # Only main: publish commits and tags on main (the script checks it too).
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v7
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: false # no dependencies (no go.sum)
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           # Python and packages are only downloaded on a new schwifty release,
-          # rarely: nothing worth caching.
+          # rarely: nothing worth caching (and no cache to poison).
           enable-cache: false
+      - name: prepare
+        run: |
+          set +e
+          bash tools/sync/sync.sh prepare "$RUNNER_TEMP/sync-out" 2>&1 | tee "$RUNNER_TEMP/prepare.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          {
+            if [ "$rc" -eq 0 ]; then echo "### Sync prepare: done"; else echo "### Sync prepare: failed (exit $rc)"; fi
+            echo
+            echo '```'
+            grep '^sync: ' "$RUNNER_TEMP/prepare.log" || true
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sync-prepared
+          path: ${{ runner.temp }}/sync-out/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: prepare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no dependencies (no go.sum), and no cache shared with prepare
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sync-prepared
+          path: ${{ runner.temp }}/sync-out
       - name: git identity
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-      - name: sync
+      - name: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          bash tools/sync/sync.sh 2>&1 | tee "$RUNNER_TEMP/sync.log"
+          bash tools/sync/sync.sh publish "$RUNNER_TEMP/sync-out" 2>&1 | tee "$RUNNER_TEMP/sync.log"
           rc=${PIPESTATUS[0]}
           set -e
           case "$rc" in
