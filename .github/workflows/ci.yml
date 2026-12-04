@@ -1,21 +1,33 @@
 name: ci
+# Pushes and pull requests made by the sync workflow with GITHUB_TOKEN do not
+# trigger this workflow (a GitHub rule); the sync runs the tests itself.
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The go.mod minimum and the current stable release.
+        go: ["1.25", "stable"]
+    name: test (go ${{ matrix.go }})
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          go-version-file: go.mod
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
           cache: false # no dependencies (no go.sum)
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
         with:
           # sync_test.sh only needs packaging for the PEP 440 comparison.
           enable-cache: false
-      - run: go vet ./... && go test ./...
+      - run: go version && go vet ./... && go test -race ./...
       - name: sync script tests (offline stubs)
         run: bash tools/sync/sync_test.sh
