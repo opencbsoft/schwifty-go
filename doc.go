@@ -24,6 +24,12 @@
 //	var e *schwifty.InvalidLengthError
 //	if errors.As(err, &e) { ... }
 //
+// # Encoding
+//
+// IBAN and BIC implement encoding.TextMarshaler and encoding.TextUnmarshaler:
+// they encode as their compact form (a JSON string with encoding/json), and
+// decoding parses with ParseIBAN or ParseBIC and returns its error.
+//
 // # Data
 //
 // The IBAN, bank and SCL registries are schwifty's JSON files, copied

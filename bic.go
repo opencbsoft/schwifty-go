@@ -98,6 +98,24 @@ func (b BIC) Compact() string { return b.s }
 // String returns the normalised BIC, as Compact.
 func (b BIC) String() string { return b.s }
 
+// MarshalText implements encoding.TextMarshaler: the BIC in its compact form,
+// as Compact, so that encoding/json writes it as a JSON string such as
+// "BTRLRO22". The zero BIC gives "".
+func (b BIC) MarshalText() ([]byte, error) { return []byte(b.s), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler: text is parsed with
+// ParseBIC, so it is normalised and validated, and ParseBIC's error is
+// returned unchanged (empty text is an error too). On error b is left as it
+// was.
+func (b *BIC) UnmarshalText(text []byte) error {
+	v, err := ParseBIC(string(text))
+	if err != nil {
+		return err
+	}
+	*b = v
+	return nil
+}
+
 // BankCode returns the business party prefix, the first 4 characters (bic.py:560-562).
 func (b BIC) BankCode() string { return b.slice(0, 4) }
 

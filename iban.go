@@ -174,6 +174,24 @@ func (i IBAN) Compact() string { return i.s }
 // String returns the normalised IBAN, as Compact.
 func (i IBAN) String() string { return i.s }
 
+// MarshalText implements encoding.TextMarshaler: the IBAN in its compact
+// form, as Compact, so that encoding/json writes it as a JSON string such as
+// "DE89370400440532013000". The zero IBAN gives "".
+func (i IBAN) MarshalText() ([]byte, error) { return []byte(i.s), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler: text is parsed with
+// ParseIBAN, so it is normalised and validated, and ParseIBAN's error is
+// returned unchanged (empty text is an error too). On error i is left as it
+// was.
+func (i *IBAN) UnmarshalText(text []byte) error {
+	v, err := ParseIBAN(string(text))
+	if err != nil {
+		return err
+	}
+	*i = v
+	return nil
+}
+
 // Length returns the number of characters of the IBAN.
 func (i IBAN) Length() int { return utf8.RuneCountInString(i.s) }
 
@@ -291,7 +309,8 @@ func (i IBAN) Bank() (bank Bank, ok bool) {
 // (bic.py:97-190): the BICs of the bank code's records ranked by lookup rank,
 // best first, of which the first. If the registry lists no BIC for the bank
 // code, or one of its BICs is not valid, schwifty returns None and ok is
-// false. When Bank has a BIC, BIC returns that BIC.
+// false, even if Bank has a BIC. When ok is true and Bank has a BIC, BIC
+// returns that BIC.
 func (i IBAN) BIC() (bic BIC, ok bool) {
 	banks := i.banks()
 	sortByLookupRank(banks)

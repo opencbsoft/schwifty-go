@@ -83,6 +83,23 @@ the registry, and IBANs of every country and bank code with invalid variants.
 The first `ParseIBAN` or `ParseBIC` that passes the input checks loads the
 embedded registry (about 100 ms); later calls do not.
 
+## JSON and text encoding
+
+`IBAN` and `BIC` implement `encoding.TextMarshaler` and
+`encoding.TextUnmarshaler`, so `encoding/json` (and other text-based encoders)
+write them as strings in their compact form and read them back through
+`ParseIBAN`/`ParseBIC`:
+
+```go
+type Account struct {
+	IBAN schwifty.IBAN `json:"iban"`
+	BIC  schwifty.BIC  `json:"bic"`
+}
+// json.Marshal: {"iban":"DE89370400440532013000","bic":"COBADEFF"}
+// json.Unmarshal normalises and validates; an invalid value (or "") fails
+// with the parse error, e.g. *schwifty.InvalidChecksumDigitsError.
+```
+
 ## Data provenance
 
 The registry data in `data/` is copied unchanged from the schwifty release
