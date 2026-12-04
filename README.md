@@ -103,7 +103,9 @@ type Account struct {
 ## Data provenance
 
 The registry data in `data/` is copied unchanged from the schwifty release
-recorded in `SCHWIFTY_VERSION` and embedded into the package with `go:embed`.
+recorded in `SCHWIFTY_VERSION`. The IBAN and bank registries are embedded into
+the package with `go:embed`; `data/scl_registry` is kept for later use but not
+embedded, so it adds nothing to your binary.
 
 The Python behaviour that results depend on (`str.upper`, the characters of
 `\s` and `\d`, pycountry's country codes) is generated into `internal/pyref/tables.go`

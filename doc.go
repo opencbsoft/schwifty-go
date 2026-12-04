@@ -32,9 +32,11 @@
 //
 // # Data
 //
-// The IBAN, bank and SCL registries are schwifty's JSON files, copied
-// unchanged from the release wheel on PyPI and embedded with go:embed; they
-// are loaded on the first ParseIBAN or ParseBIC that passes the input checks.
+// The IBAN and bank registries are schwifty's JSON files, copied unchanged
+// from the release wheel on PyPI and embedded with go:embed; they are loaded
+// on the first ParseIBAN or ParseBIC that passes the input checks. The SCL
+// registry is copied into the repository too, but not embedded, as nothing
+// reads it yet.
 // A daily job (tools/sync) releases a new patch version when a schwifty
 // release changes only data, and opens a pull request when it changes code.
 //
